@@ -19,12 +19,30 @@ class AudioManager {
   private step = 0;
   private arVoice: SpeechSynthesisVoice | null = null;
   private lastSpeak = 0;
+  private unlockBound = false;
   muted = false;
   voiceEnabled = true;
   hasArabicVoice = false;
 
+  private nativeTts() {
+    return (window as unknown as { AndroidTTS?: { speak(text: string, pitch: number, rate: number): void; stop(): void } }).AndroidTTS;
+  }
+
+  private bindUnlock() {
+    if (this.unlockBound || typeof window === "undefined") return;
+    this.unlockBound = true;
+    const unlock = () => {
+      if (!this.ctx) this.init();
+      else if (this.ctx.state === "suspended") void this.ctx.resume();
+    };
+    window.addEventListener("pointerdown", unlock, { passive: true });
+    window.addEventListener("touchstart", unlock, { passive: true });
+    window.addEventListener("keydown", unlock, { passive: true });
+  }
+
   /** يجب استدعاؤها بعد تفاعل المستخدم (نقرة) */
   init() {
+    this.bindUnlock();
     if (this.ctx) {
       if (this.ctx.state === "suspended") void this.ctx.resume();
       return;
@@ -68,7 +86,10 @@ class AudioManager {
   setMuted(m: boolean) {
     this.muted = m;
     if (this.master) this.master.gain.value = m ? 0 : 0.8;
-    if (m && "speechSynthesis" in window) window.speechSynthesis.cancel();
+    if (m) {
+      this.nativeTts()?.stop();
+      if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+    }
   }
 
   // ---------- أدوات توليد ----------
@@ -105,7 +126,10 @@ class AudioManager {
   }
 
   sfx(name: SfxName, intensity = 1) {
-    if (!this.ctx || this.muted) return;
+    if (this.muted) return;
+    if (!this.ctx) this.init();
+    if (!this.ctx) return;
+    if (this.ctx.state === "suspended") void this.ctx.resume();
     const t = this.ctx.currentTime;
     const v = Math.min(1.5, intensity);
     switch (name) {
@@ -200,12 +224,22 @@ class AudioManager {
     const now = performance.now();
     if (!force && now - this.lastSpeak < 1500) return false;
     this.lastSpeak = now;
-    if (this.muted || !this.voiceEnabled || !("speechSynthesis" in window)) return true;
+    if (this.muted || !this.voiceEnabled) return true;
+    const st = VOICE_STYLE[who];
+    const native = this.nativeTts();
+    if (native) {
+      try {
+        native.speak(text, st.pitch, st.rate);
+      } catch {
+        /* لا شيء */
+      }
+      return true;
+    }
+    if (!("speechSynthesis" in window)) return true;
     try {
       const u = new SpeechSynthesisUtterance(text);
       u.lang = this.arVoice?.lang || "ar-MA";
       if (this.arVoice) u.voice = this.arVoice;
-      const st = VOICE_STYLE[who];
       u.pitch = st.pitch;
       u.rate = st.rate;
       u.volume = 1;
