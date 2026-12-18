@@ -20,12 +20,41 @@ class AudioManager {
   private arVoice: SpeechSynthesisVoice | null = null;
   private lastSpeak = 0;
   private unlockBound = false;
+  private androidTtsStatus: string | null = null;
   muted = false;
   voiceEnabled = true;
   hasArabicVoice = false;
 
   private nativeTts() {
-    return (window as unknown as { AndroidTTS?: { speak(text: string, pitch: number, rate: number): void; stop(): void } }).AndroidTTS;
+    const cap = (
+      window as unknown as {
+        Capacitor?: {
+          Plugins?: {
+            NativeTTS?: {
+              speak(opts: { text: string; pitch: number; rate: number }): Promise<void>;
+              stop(): Promise<void>;
+              getStatus(): Promise<{ status: string; ready: boolean }>;
+              openTtsSettings(): Promise<void>;
+            };
+          };
+        };
+      }
+    ).Capacitor;
+    return cap?.Plugins?.NativeTTS;
+  }
+
+  getAndroidTtsStatus(): string | null {
+    const n = this.nativeTts();
+    if (n) {
+      void n.getStatus().then((r) => {
+        this.androidTtsStatus = r?.status ?? null;
+      });
+    }
+    return this.androidTtsStatus;
+  }
+
+  openAndroidTtsSettings() {
+    void this.nativeTts()?.openTtsSettings();
   }
 
   private bindUnlock() {
@@ -87,7 +116,7 @@ class AudioManager {
     this.muted = m;
     if (this.master) this.master.gain.value = m ? 0 : 0.8;
     if (m) {
-      this.nativeTts()?.stop();
+      void this.nativeTts()?.stop();
       if ("speechSynthesis" in window) window.speechSynthesis.cancel();
     }
   }
@@ -228,11 +257,7 @@ class AudioManager {
     const st = VOICE_STYLE[who];
     const native = this.nativeTts();
     if (native) {
-      try {
-        native.speak(text, st.pitch, st.rate);
-      } catch {
-        /* لا شيء */
-      }
+      void native.speak({ text, pitch: st.pitch, rate: st.rate }).catch(() => {});
       return true;
     }
     if (!("speechSynthesis" in window)) return true;

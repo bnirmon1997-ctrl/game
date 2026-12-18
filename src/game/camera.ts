@@ -70,8 +70,9 @@ export class FightCamera {
   private targetDist(a: THREE.Vector3, b: THREE.Vector3) {
     const sep = Math.hypot(a.x - b.x, a.z - b.z);
     const halfTan = Math.tan((this.camera.fov * Math.PI) / 360);
-    const need = (sep + 3.2) / (2 * halfTan * Math.max(1, this.camera.aspect));
-    return Math.min(13, Math.max(4.9, need));
+    const effAspect = Math.min(1.75, Math.max(1, this.camera.aspect));
+    const need = (sep + 3.4) / (2 * halfTan * effAspect);
+    return Math.min(13.5, Math.max(5.4, need));
   }
 
   update(dt: number, a: THREE.Vector3, b: THREE.Vector3) {

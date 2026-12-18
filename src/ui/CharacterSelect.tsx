@@ -30,17 +30,17 @@ export default function CharacterSelect({ onConfirm, onBack }: { onConfirm: (c: 
 
   return (
     <div className="menu-bg relative flex h-full w-full flex-col overflow-y-auto overflow-x-hidden">
-      <header className="relative z-10 flex items-center justify-between px-6 pt-4">
-        <button className="btn-fight bg-white/15 px-6 py-2 font-bold hover:bg-white/25" onClick={onBack}>
+      <header className="relative z-10 flex items-center justify-between px-3 pt-2 sm:px-6 sm:pt-4">
+        <button className="btn-fight bg-white/15 px-4 py-1 text-sm font-bold hover:bg-white/25 sm:px-6 sm:py-2 sm:text-base" onClick={onBack}>
           → رجوع
         </button>
-        <h2 className="title-glow text-2xl font-black md:text-4xl">اختر مقاتلك</h2>
-        <div className="w-24" />
+        <h2 className="title-glow text-lg font-black sm:text-2xl md:text-4xl">اختر مقاتلك</h2>
+        <div className="w-16 sm:w-24" />
       </header>
 
-      <StagePreview selected={sel} className="pointer-events-none absolute inset-x-0 top-12 bottom-[250px] z-0" />
+      <StagePreview selected={sel} className="pointer-events-none absolute inset-x-0 top-10 bottom-[160px] z-0 sm:top-12 sm:bottom-[230px]" />
 
-      <div className="relative z-10 mt-auto grid gap-4 p-4 md:grid-cols-[1fr_auto_1fr] md:items-stretch md:px-8">
+      <div className="relative z-10 mt-auto grid grid-cols-[1fr_auto_1fr] items-stretch gap-2 p-2 sm:gap-4 sm:p-4 md:px-8">
         {ids.map((id) => {
           const c = CHARACTERS[id];
           const on = sel === id;
@@ -49,22 +49,22 @@ export default function CharacterSelect({ onConfirm, onBack }: { onConfirm: (c: 
               key={id}
               data-testid={`pick-${id}`}
               onClick={() => choose(id)}
-              className={`rounded-2xl border-2 p-4 text-start backdrop-blur transition ${id === "sanad" ? "md:order-3" : "md:order-1"} ${
+              className={`rounded-xl border-2 p-2.5 text-start backdrop-blur transition sm:rounded-2xl sm:p-4 ${id === "sanad" ? "order-3" : "order-1"} ${
                 on ? "border-amber-300 bg-amber-300/15 shadow-[0_0_30px_rgba(255,211,77,0.35)]" : "border-white/15 bg-black/40 hover:border-white/40"
               }`}
               style={on ? { animation: "pulse-ring 1.6s infinite" } : undefined}
             >
-              <div className="flex items-baseline justify-between gap-2">
+              <div className="flex items-baseline justify-between gap-1 sm:gap-2">
                 <div>
-                  <div className="text-2xl font-black">{c.nameAr}</div>
-                  <div className="text-xs font-bold tracking-widest text-cyan-200" dir="ltr">
+                  <div className="text-base font-black sm:text-2xl">{c.nameAr}</div>
+                  <div className="hidden text-xs font-bold tracking-widest text-cyan-200 sm:block" dir="ltr">
                     {c.nameEn}
                   </div>
                 </div>
-                <span className="rounded-full bg-white/10 px-3 py-1 text-sm font-bold text-amber-200">{c.titleAr}</span>
+                <span className="rounded-full bg-white/10 px-2 py-0.5 text-[10px] font-bold text-amber-200 sm:px-3 sm:py-1 sm:text-sm">{c.titleAr}</span>
               </div>
-              <p className="mt-1 mb-2 min-h-[2.6rem] text-sm leading-snug text-white/75">{c.descAr}</p>
-              <div className="grid grid-cols-2 gap-x-4 gap-y-1">
+              <p className="mt-1 mb-1.5 hidden text-xs leading-snug text-white/75 sm:block sm:min-h-[2.4rem] sm:text-sm">{c.descAr}</p>
+              <div className="mt-1.5 grid grid-cols-2 gap-x-2 gap-y-0.5 sm:gap-x-4 sm:gap-y-1">
                 <Stat label="القوة" v={c.display.power} color="linear-gradient(90deg,#ff7a3d,#ff3d3d)" />
                 <Stat label="السرعة" v={c.display.speed} color="linear-gradient(90deg,#6dffb0,#17c964)" />
                 <Stat label="الدفاع" v={c.display.defense} color="linear-gradient(90deg,#6fd6ff,#2a8cff)" />
@@ -74,10 +74,10 @@ export default function CharacterSelect({ onConfirm, onBack }: { onConfirm: (c: 
           );
         })}
 
-        <div className="flex flex-col items-center justify-between gap-3 md:order-2 md:min-w-[17rem]">
-          <div className="w-full rounded-2xl border border-white/15 bg-black/40 p-3 text-center backdrop-blur">
-            <div className="mb-1 text-sm text-white/70">مستوى الذكاء الاصطناعي</div>
-            <div className="flex justify-center gap-2" dir="rtl">
+        <div className="order-2 flex min-w-[11rem] flex-col items-center justify-between gap-2 sm:min-w-[17rem] sm:gap-3">
+          <div className="w-full rounded-xl border border-white/15 bg-black/40 p-2 text-center backdrop-blur sm:rounded-2xl sm:p-3">
+            <div className="mb-1 text-xs text-white/70 sm:text-sm">مستوى الذكاء الاصطناعي</div>
+            <div className="flex justify-center gap-1 sm:gap-2" dir="rtl">
               {(Object.keys(DIFFICULTY) as Difficulty[]).map((d) => (
                 <button
                   key={d}
@@ -86,19 +86,19 @@ export default function CharacterSelect({ onConfirm, onBack }: { onConfirm: (c: 
                     setDiff(d);
                     audio.sfx("ui");
                   }}
-                  className={`rounded-lg px-4 py-1.5 text-sm font-black transition ${diff === d ? "bg-amber-300 text-black" : "bg-white/10 hover:bg-white/20"}`}
+                  className={`rounded-lg px-2.5 py-1 text-xs font-black transition sm:px-4 sm:py-1.5 sm:text-sm ${diff === d ? "bg-amber-300 text-black" : "bg-white/10 hover:bg-white/20"}`}
                 >
                   {DIFFICULTY[d].labelAr}
                 </button>
               ))}
             </div>
-            <div className="mt-2 text-xs text-white/60">
+            <div className="mt-1 hidden text-xs text-white/60 sm:mt-2 sm:block">
               خصمك: <b className="text-rose-300">{CHARACTERS[opp].nameAr}</b> (يتحكم به الذكاء الاصطناعي)
             </div>
           </div>
           <button
             data-testid="confirm-btn"
-            className="btn-fight w-full bg-gradient-to-b from-rose-400 to-rose-600 px-8 py-3 text-2xl shadow-[0_8px_30px_rgba(255,60,100,0.45)]"
+            className="btn-fight w-full bg-gradient-to-b from-rose-400 to-rose-600 px-6 py-2 text-lg shadow-[0_8px_30px_rgba(255,60,100,0.45)] sm:px-8 sm:py-3 sm:text-2xl"
             onClick={() => {
               audio.sfx("ui");
               onConfirm(sel, diff);

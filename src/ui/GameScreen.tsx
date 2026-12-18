@@ -20,7 +20,7 @@ interface ComboView { id: number; side: 0 | 1; count: number; dmg: number }
 function Bar({ pct, side, color }: { pct: number; side: 0 | 1; color: string }) {
   const w = `${Math.max(0, Math.min(1, pct)) * 100}%`;
   return (
-    <div className={`relative h-7 w-full overflow-hidden border-2 border-white/80 bg-black/60 ${side === 0 ? "-skew-x-12" : "skew-x-12"} shadow-[0_0_14px_rgba(0,0,0,0.6)]`}>
+    <div className={`relative h-5 w-full overflow-hidden border-2 border-white/80 bg-black/60 sm:h-7 ${side === 0 ? "-skew-x-12" : "skew-x-12"} shadow-[0_0_14px_rgba(0,0,0,0.6)]`}>
       <div className={`absolute inset-y-0 ${side === 0 ? "right-0" : "left-0"} bg-white/90`} style={{ width: w, transition: "width 0.9s ease 0.35s" }} />
       <div
         className={`absolute inset-y-0 ${side === 0 ? "right-0" : "left-0"}`}
@@ -140,43 +140,43 @@ export default function GameScreen({ player, difficulty, onRematch, onMenu }: Pr
       {/* ===== HUD ===== */}
       {hud && !loading && (
         <div className="pointer-events-none absolute inset-0 z-10">
-          <div className="absolute inset-x-0 top-0 flex items-start justify-center gap-3 px-4 pt-3 md:px-8">
+          <div className="absolute inset-x-0 top-0 flex items-start justify-center gap-2 px-3 pt-2 sm:gap-3 sm:px-4 sm:pt-3 md:px-8">
             {/* اللاعب 1 */}
             <div className="flex-1">
-              <div className="mb-1 flex items-end justify-between px-2" dir="rtl">
-                <span className="rounded bg-cyan-500/80 px-2 text-xs font-black text-black">لاعب</span>
-                <span className="title-glow text-lg font-black md:text-2xl">{names[0].nameAr}</span>
+              <div className="mb-0.5 flex items-end justify-between px-1 sm:mb-1 sm:px-2" dir="rtl">
+                <span className="rounded bg-cyan-500/80 px-1.5 text-[10px] font-black text-black sm:px-2 sm:text-xs">لاعب</span>
+                <span className="title-glow text-sm font-black sm:text-lg md:text-2xl">{names[0].nameAr}</span>
               </div>
               <Bar pct={hud.hp[0]} side={0} color="linear-gradient(180deg,#fff27a,#ffb02e)" />
-              <div className="mt-1.5 flex justify-end gap-1.5">
+              <div className="mt-1 flex justify-end gap-1 sm:mt-1.5 sm:gap-1.5">
                 {Array.from({ length: ROUNDS_TO_WIN }).map((_, i) => (
-                  <span key={i} className={`h-3.5 w-3.5 rotate-45 border-2 border-white/80 ${i < hud.wins[0] ? "bg-amber-300" : "bg-black/50"}`} />
+                  <span key={i} className={`h-2.5 w-2.5 rotate-45 border-2 border-white/80 sm:h-3.5 sm:w-3.5 ${i < hud.wins[0] ? "bg-amber-300" : "bg-black/50"}`} />
                 ))}
               </div>
             </div>
             {/* المؤقت */}
-            <div className="flex w-24 flex-col items-center">
+            <div className="flex w-16 flex-col items-center sm:w-24">
               <div
                 data-testid="timer"
-                className={`flex h-14 w-20 items-center justify-center border-2 bg-black/70 text-4xl font-black tabular-nums md:h-16 md:w-24 md:text-5xl ${timeLow ? "animate-pulse border-rose-500 text-rose-400" : "border-white/80 text-amber-200"}`}
+                className={`flex h-10 w-14 items-center justify-center border-2 bg-black/70 text-2xl font-black tabular-nums sm:h-14 sm:w-20 sm:text-4xl md:h-16 md:w-24 md:text-5xl ${timeLow ? "animate-pulse border-rose-500 text-rose-400" : "border-white/80 text-amber-200"}`}
                 style={{ clipPath: "polygon(12% 0,88% 0,100% 50%,88% 100%,12% 100%,0 50%)" }}
               >
                 {hud.time}
               </div>
-              <div className="mt-1 text-xs font-bold text-white/70" dir="rtl">
+              <div className="mt-0.5 text-[10px] font-bold text-white/70 sm:mt-1 sm:text-xs" dir="rtl">
                 الجولة {hud.round}
               </div>
             </div>
             {/* اللاعب 2 */}
             <div className="flex-1">
-              <div className="mb-1 flex items-end justify-between px-2" dir="rtl">
-                <span className="title-glow text-lg font-black md:text-2xl">{names[1].nameAr}</span>
-                <span className="rounded bg-rose-500/80 px-2 text-xs font-black text-black">كمبيوتر</span>
+              <div className="mb-0.5 flex items-end justify-between px-1 sm:mb-1 sm:px-2" dir="rtl">
+                <span className="title-glow text-sm font-black sm:text-lg md:text-2xl">{names[1].nameAr}</span>
+                <span className="rounded bg-rose-500/80 px-1.5 text-[10px] font-black text-black sm:px-2 sm:text-xs">كمبيوتر</span>
               </div>
               <Bar pct={hud.hp[1]} side={1} color="linear-gradient(180deg,#fff27a,#ffb02e)" />
-              <div className="mt-1.5 flex justify-start gap-1.5">
+              <div className="mt-1 flex justify-start gap-1 sm:mt-1.5 sm:gap-1.5">
                 {Array.from({ length: ROUNDS_TO_WIN }).map((_, i) => (
-                  <span key={i} className={`h-3.5 w-3.5 rotate-45 border-2 border-white/80 ${i < hud.wins[1] ? "bg-amber-300" : "bg-black/50"}`} />
+                  <span key={i} className={`h-2.5 w-2.5 rotate-45 border-2 border-white/80 sm:h-3.5 sm:w-3.5 ${i < hud.wins[1] ? "bg-amber-300" : "bg-black/50"}`} />
                 ))}
               </div>
             </div>
@@ -207,20 +207,20 @@ export default function GameScreen({ player, difficulty, onRematch, onMenu }: Pr
 
           {/* الإعلان */}
           {announce && !end && (
-            <div key={announce.id} className="anim-announce absolute inset-x-0 top-[28%] flex flex-col items-center" dir="rtl">
+            <div key={announce.id} className="anim-announce absolute inset-x-0 top-[24%] flex flex-col items-center px-4" dir="rtl">
               <div
-                className={`title-glow text-center font-black ${announce.kind === "ko" ? "text-8xl text-rose-500 md:text-9xl" : announce.kind === "fight" ? "gold-text text-8xl md:text-9xl" : "text-6xl text-white md:text-7xl"}`}
+                className={`title-glow text-center font-black ${announce.kind === "ko" ? "text-5xl text-rose-500 sm:text-8xl md:text-9xl" : announce.kind === "fight" ? "gold-text text-5xl sm:text-8xl md:text-9xl" : "text-4xl text-white sm:text-6xl md:text-7xl"}`}
               >
                 {announce.main}
               </div>
-              {announce.sub && <div className="mt-2 rounded bg-black/50 px-4 py-1 text-xl font-bold text-cyan-200 md:text-2xl">{announce.sub}</div>}
+              {announce.sub && <div className="mt-1.5 rounded bg-black/50 px-3 py-0.5 text-sm font-bold text-cyan-200 sm:mt-2 sm:px-4 sm:py-1 sm:text-xl md:text-2xl">{announce.sub}</div>}
             </div>
           )}
 
           {/* الترجمة */}
           {sub && (
-            <div key={sub.id} className="anim-sub absolute inset-x-0 bottom-20 flex justify-center px-4" dir="rtl">
-              <div className="max-w-2xl rounded-xl bg-black/70 px-5 py-2 text-center text-xl font-bold shadow-xl backdrop-blur md:text-2xl">
+            <div key={sub.id} className="anim-sub absolute inset-x-0 bottom-14 flex justify-center px-4 sm:bottom-20" dir="rtl">
+              <div className="max-w-xl rounded-xl bg-black/70 px-4 py-1.5 text-center text-sm font-bold shadow-xl backdrop-blur sm:max-w-2xl sm:px-5 sm:py-2 sm:text-xl md:text-2xl">
                 <span className={sub.who === "habibo" ? "text-orange-300" : sub.who === "sanad" ? "text-emerald-300" : "text-cyan-200"}>
                   {sub.who === "announcer" ? "المذيع" : CHARACTERS[sub.who].nameAr}:
                 </span>{" "}
@@ -276,10 +276,18 @@ export default function GameScreen({ player, difficulty, onRematch, onMenu }: Pr
 
       {/* إيقاف مؤقت */}
       {paused && !end && (
-        <div className="absolute inset-0 z-30 flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm" dir="rtl">
-          <div className="w-full max-w-xl rounded-2xl border border-white/15 bg-[#14102a] p-6 shadow-2xl">
+        <div className="absolute inset-0 z-30 flex items-center justify-center bg-black/70 p-3 backdrop-blur-sm" dir="rtl">
+          <div className="max-h-[90dvh] w-full max-w-xl overflow-y-auto rounded-2xl border border-white/15 bg-[#14102a] p-4 shadow-2xl sm:p-6">
             <h2 className="mb-4 text-center text-3xl font-black text-amber-300">إيقاف مؤقت</h2>
             <ControlsPanel compact />
+            {audio.getAndroidTtsStatus() === "no_arabic_voice" && (
+              <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-amber-400/40 bg-amber-500/15 px-3 py-2 text-xs text-amber-200">
+                <span>لتشغيل نطق الحوارات، يلزم تحميل الصوت العربي في إعدادات الهاتف.</span>
+                <button className="rounded-lg bg-amber-400 px-3 py-1 font-bold text-black" onClick={() => audio.openAndroidTtsSettings()}>
+                  فتح إعدادات الصوت
+                </button>
+              </div>
+            )}
             <div className="mt-5 flex flex-wrap justify-center gap-3">
               <button data-testid="resume-btn" className="btn-fight bg-amber-400 px-8 py-2 font-black text-black" onClick={resume}>
                 استئناف

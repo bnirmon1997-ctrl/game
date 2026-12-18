@@ -20,10 +20,10 @@ function ActionBtn({ label, sub, code, color, size = "md", game }: ActionBtnProp
 
   const dims =
     size === "lg"
-      ? "h-16 w-16 text-sm sm:h-20 sm:w-20 sm:text-base"
+      ? "h-14 w-14 text-xs sm:h-18 sm:w-18 sm:text-base"
       : size === "sm"
-        ? "h-11 w-14 text-xs sm:h-12 sm:w-16"
-        : "h-14 w-14 text-xs sm:h-16 sm:w-16 sm:text-sm";
+        ? "h-9 w-12 text-[10px] sm:h-11 sm:w-14 sm:text-xs"
+        : "h-11 w-11 text-[11px] sm:h-15 sm:w-15 sm:text-sm";
 
   return (
     <button
@@ -68,7 +68,7 @@ export default function TouchControls({ game }: Props) {
   const padRef = useRef<HTMLDivElement>(null);
   const stickPid = useRef<number | null>(null);
   const [knob, setKnob] = useState({ x: 0, y: 0 });
-  const maxR = 44;
+  const maxR = 36;
 
   const updateStick = (clientX: number, clientY: number) => {
     const el = padRef.current;
@@ -101,7 +101,7 @@ export default function TouchControls({ game }: Props) {
       {/* عصا التحكم الافتراضية (يسار) */}
       <div
         ref={padRef}
-        className="pointer-events-auto relative flex h-32 w-32 touch-none items-center justify-center rounded-full border-2 border-white/30 bg-black/35 backdrop-blur-sm sm:h-36 sm:w-36"
+        className="pointer-events-auto relative flex h-24 w-24 touch-none items-center justify-center rounded-full border-2 border-white/30 bg-black/35 backdrop-blur-sm sm:h-32 sm:w-32"
         onPointerDown={(e) => {
           e.preventDefault();
           if (stickPid.current !== null) return;
@@ -122,9 +122,9 @@ export default function TouchControls({ game }: Props) {
           resetStick();
         }}
       >
-        <div className="pointer-events-none absolute inset-3 rounded-full border border-white/15" />
+        <div className="pointer-events-none absolute inset-2.5 rounded-full border border-white/15" />
         <div
-          className="pointer-events-none h-14 w-14 rounded-full border-2 border-white/75 bg-white/30 shadow-lg"
+          className="pointer-events-none h-11 w-11 rounded-full border-2 border-white/75 bg-white/30 shadow-lg sm:h-13 sm:w-13"
           style={{ transform: `translate(${knob.x}px, ${knob.y}px)` }}
         />
       </div>
