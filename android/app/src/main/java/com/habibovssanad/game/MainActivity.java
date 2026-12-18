@@ -20,11 +20,19 @@ public class MainActivity extends BridgeActivity {
 
         tts = new TextToSpeech(this, status -> {
             if (status == TextToSpeech.SUCCESS) {
-                int res = tts.setLanguage(new Locale("ar", "MA"));
-                if (res == TextToSpeech.LANG_MISSING_DATA || res == TextToSpeech.LANG_NOT_SUPPORTED) {
-                    res = tts.setLanguage(new Locale("ar"));
+                Locale[] candidates = new Locale[] {
+                    new Locale("ar", "MA"),
+                    new Locale("ar", "SA"),
+                    new Locale("ar", "EG"),
+                    new Locale("ar")
+                };
+                for (Locale loc : candidates) {
+                    int res = tts.setLanguage(loc);
+                    if (res != TextToSpeech.LANG_MISSING_DATA && res != TextToSpeech.LANG_NOT_SUPPORTED) {
+                        ttsReady = true;
+                        break;
+                    }
                 }
-                ttsReady = res != TextToSpeech.LANG_MISSING_DATA && res != TextToSpeech.LANG_NOT_SUPPORTED;
             }
         });
 
@@ -47,12 +55,17 @@ public class MainActivity extends BridgeActivity {
 
     private class AndroidTtsBridge {
         @JavascriptInterface
+        public boolean isReady() {
+            return ttsReady;
+        }
+
+        @JavascriptInterface
         public void speak(String text, float pitch, float rate) {
-            if (!ttsReady || tts == null || text == null) return;
+            if (!ttsReady || tts == null || text == null || text.isEmpty()) return;
             runOnUiThread(() -> {
                 tts.setPitch(pitch);
                 tts.setSpeechRate(rate);
-                tts.speak(text, TextToSpeech.QUEUE_FLUSH, null, "habibo_tts");
+                tts.speak(text, TextToSpeech.QUEUE_FLUSH, null, "habibo_tts_" + System.currentTimeMillis());
             });
         }
 
