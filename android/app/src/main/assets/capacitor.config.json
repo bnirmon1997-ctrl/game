@@ -1,0 +1,9 @@
+{
+	"appId": "com.habibovssanad.game",
+	"appName": "حبيبو ضد سند",
+	"webDir": "dist",
+	"android": {
+		"allowMixedContent": true,
+		"backgroundColor": "#07060f"
+	}
+}
