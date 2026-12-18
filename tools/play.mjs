@@ -1,0 +1,55 @@
+import { chromium } from "playwright";
+import { pathToFileURL } from "url";
+import path from "path";
+import fs from "fs";
+fs.mkdirSync("tools/out", { recursive: true });
+const url = pathToFileURL(path.resolve("dist/index.html")).href;
+const b = await chromium.launch({ args: ["--use-gl=angle","--use-angle=swiftshader","--enable-unsafe-swiftshader","--ignore-gpu-blocklist"] });
+const p = await b.newPage({ viewport: { width: 1280, height: 720 } });
+const errors = [];
+p.on("console", (m) => { if (["error","warning"].includes(m.type())) errors.push(`[${m.type()}] ${m.text()}`); });
+p.on("pageerror", (e) => errors.push(`[pageerror] ${e.message}`));
+const dbg = () => p.evaluate(() => window.__game.debug());
+const hold = (c) => p.evaluate((c) => window.__game.press(c, true), c);
+const rel = (c) => p.evaluate((c) => window.__game.press(c, false), c);
+const tap = async (c, wait = 150) => { await hold(c); await p.waitForTimeout(40); await rel(c); await p.waitForTimeout(wait); };
+const shot = (n) => p.screenshot({ path: `tools/out/${n}.png` });
+const player = process.argv[2] || "habibo";
+await p.goto(url);
+await p.waitForTimeout(1000);
+await p.click('[data-testid="start-btn"]');
+await p.waitForTimeout(500);
+await p.click(`[data-testid="pick-${player}"]`);
+await p.click('[data-testid="diff-easy"]');
+await p.click('[data-testid="confirm-btn"]');
+await p.waitForFunction(() => window.__game, null, { timeout: 30000 });
+const fps = await p.evaluate(() => new Promise((r) => { let n = 0; const t0 = performance.now(); const f = () => { n++; if (performance.now() - t0 > 2000) r(n / 2); else requestAnimationFrame(f); }; f(); }));
+console.log("fps (software GL):", fps);
+await p.waitForFunction(() => window.__game.debug().phase === "fight", null, { timeout: 90000 });
+console.log("fight started", JSON.stringify(await dbg()));
+await shot("10-fight-start");
+// تحرك نحو الخصم
+await hold("KeyD");
+await p.waitForTimeout(1800);
+await rel("KeyD");
+console.log("after move", JSON.stringify((await dbg()).p1));
+// لكمات متتالية (كومبو)
+for (let i = 0; i < 3; i++) { await tap("KeyJ", 100); }
+await shot("11-punch");
+await tap("KeyK", 100);
+await shot("12-kick");
+await p.waitForTimeout(600);
+let d = await dbg(); console.log("after attacks", JSON.stringify(d));
+await tap("KeyU", 450); await shot("13-heavy");
+await tap("Space", 250); await shot("14-jump");
+await p.waitForTimeout(800);
+await hold("ShiftLeft"); await p.waitForTimeout(400); await shot("15-block"); await rel("ShiftLeft");
+await tap("KeyL", 120); await shot("16-dodge");
+await tap("KeyT", 400); await shot("17-taunt");
+for (let i = 0; i < 40; i++) { await tap(["KeyJ","KeyJ","KeyK"][i%3], 120); if (i%7===0) { await hold("KeyD"); await p.waitForTimeout(200); await rel("KeyD"); } }
+await shot("18-brawl");
+d = await dbg(); console.log("after brawl", JSON.stringify(d));
+await p.waitForTimeout(1500);
+console.log("final", JSON.stringify(await dbg()));
+console.log("ERRORS:", errors.length ? "\n" + errors.join("\n") : "none");
+await b.close();
